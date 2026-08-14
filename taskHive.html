@@ -1,0 +1,124 @@
+{% extends 'tasks/base.html' %}
+
+{% block content %}
+<div class="row">
+    <!-- Task Details & AI Column -->
+    <div class="col-lg-8 mb-4">
+        <!-- Main Task Card -->
+        <div class="card p-3 shadow-lg mb-4">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="badge bg-primary-subtle text-primary fw-bold px-3 py-2 fs-6 border border-primary-subtle">
+                        <i class="bi bi-tag-fill me-1"></i>{{ task.category }}
+                    </span>
+                    <span class="badge {% if task.status == 'Open' %}bg-success{% else %}bg-secondary{% endif %} px-3 py-2 fs-6">
+                        {{ task.status }}
+                    </span>
+                </div>
+
+                <h2 class="fw-bold mb-3">{{ task.title }}</h2>
+                <p class="text-muted fs-6 mb-4">
+                    <i class="bi bi-person-circle me-1 text-primary"></i> Posted by <strong>{{ task.created_by.username }}</strong> on {{ task.created_at|date:"M d, Y" }}
+                </p>
+                
+                <h5 class="fw-bold fs-4 mb-2">Description</h5>
+                <p class="fs-5 text-body-secondary mb-4" style="white-space: pre-line; line-height: 1.7;">{{ task.description }}</p>
+                
+                <hr class="my-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <small class="text-muted d-block fs-6">Project Budget</small>
+                        <span class="text-success fw-bold display-6">${{ task.budget }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Risk Analysis Box -->
+        <div class="card p-3 border-0 bg-primary-subtle border-start border-4 border-primary mb-4 shadow-sm">
+            <div class="card-body">
+                <h5 class="fw-bold text-primary mb-2">
+                    <i class="bi bi-robot me-2"></i>AI Project Risk Analysis
+                </h5>
+                <p class="mb-0 fs-5 text-body-emphasis">{{ ai_risk_analysis }}</p>
+            </div>
+        </div>
+
+        <!-- Submitted Bids Section -->
+        <div class="card shadow-lg border-0">
+            <div class="card-header py-3 fw-bold fs-4 d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-list-task me-2"></i>Submitted Proposals ({{ task.bids.count }})</span>
+            </div>
+            <div class="card-body p-4">
+                {% for bid in task.bids.all %}
+                    <div class="p-3 mb-3 rounded-3 border bg-body-tertiary">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h5 class="fw-bold mb-0">
+                                <i class="bi bi-person-badge text-primary me-1"></i>{{ bid.freelancer.username }}
+                            </h5>
+                            <span class="text-success fw-bold fs-4">${{ bid.amount }}</span>
+                        </div>
+                        <p class="fs-5 text-body-secondary mb-2">{{ bid.message }}</p>
+                        <small class="text-muted d-block mb-3">Submitted on {{ bid.created_at|date:"M d, Y H:i" }}</small>
+                        
+                        {% if user == task.created_by and task.status == 'Open' %}
+                            <form action="{% url 'accept_bid' bid.id %}" method="post">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-success fw-bold px-4 py-2 fs-6 shadow-sm">
+                                    <i class="bi bi-check-circle-fill me-1"></i> Accept Bid & Create Contract
+                                </button>
+                            </form>
+                        {% endif %}
+                    </div>
+                {% empty %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-chat-left-dots text-muted display-4"></i>
+                        <p class="text-muted fs-5 mt-2 mb-0">No proposals submitted for this task yet.</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Submit Bid Sidebar Column -->
+    <div class="col-lg-4">
+        {% if user.is_authenticated %}
+            {% if user != task.created_by and task.status == 'Open' %}
+                <div class="card p-3 shadow-lg sticky-top" style="top: 90px;">
+                    <div class="card-header py-3 fw-bold fs-5 text-white bg-purple">
+                        <i class="bi bi-send-fill me-2"></i>Place Your Proposal
+                    </div>
+                    <div class="card-body">
+                        <form method="post" action="{% url 'submit_bid' task.id %}">
+                            {% csrf_token %}
+                            <div class="mb-3 fs-5">
+                                {{ bid_form.as_p }}
+                            </div>
+                            <button type="submit" class="btn btn-purple w-100 fw-bold py-2 fs-5 mt-2 shadow">
+                                Submit Proposal
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            {% elif user == task.created_by %}
+                <div class="alert alert-info p-3 shadow-sm rounded-3">
+                    <i class="bi bi-info-circle-fill fs-5 me-2"></i>
+                    <strong class="fs-6">Project Owner:</strong> You are viewing your own task. You can accept proposals from freelancers below.
+                </div>
+            {% else %}
+                <div class="alert alert-secondary p-3 shadow-sm rounded-3">
+                    <i class="bi bi-lock-fill fs-5 me-2"></i>
+                    This task is currently <strong>{{ task.status }}</strong> and no longer accepting proposals.
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="card p-4 shadow-lg text-center">
+                <i class="bi bi-person-lock display-4 text-primary mb-2"></i>
+                <h4 class="fw-bold mb-2">Want to Bid?</h4>
+                <p class="text-muted fs-6 mb-3">Sign in to submit your proposal to the client.</p>
+                <a href="{% url 'login' %}" class="btn btn-purple fw-bold py-2 fs-5">Login to Proposal</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

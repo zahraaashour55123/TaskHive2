@@ -1,0 +1,32 @@
+{% extends 'tasks/base.html' %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+    <div class="col-md-8 col-lg-7">
+        <div class="card p-3 shadow-lg">
+            <div class="card-body">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div class="p-3 bg-primary-subtle text-primary rounded-3">
+                        <i class="bi bi-plus-circle-fill display-6"></i>
+                    </div>
+                    <div>
+                        <h2 class="fw-bold mb-1">Post a New Task</h2>
+                        <p class="text-muted mb-0 fs-6">Fill in the project details below. Our AI will automatically analyze the risks.</p>
+                    </div>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3 fs-5">
+                        {{ form.as_p }}
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+                        <a href="{% url 'home' %}" class="btn btn-outline-secondary fw-bold px-4">Cancel</a>
+                        <button type="submit" class="btn btn-purple fw-bold px-5 py-2 fs-5">Publish Task</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
